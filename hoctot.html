@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luyện Đề Online – Toán HSA</title>
+  <!-- Font Awesome & Google Font -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f6f9fc 0%, #eef2f7 100%);
+      font-family: 'Inter', sans-serif;
+      color: #1a2b4c;
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+      position: relative;
+    }
+
+    .header {
+      max-width: 1300px;
+      margin: 0 auto 2rem auto;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #0b2b5c, #1e4a7a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .header i {
+      font-size: 3rem;
+      color: #2b5e8c;
+    }
+
+    /* Main menu grid */
+    .exam-grid {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .exam-card {
+      background: rgba(255,255,255,0.75);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.5);
+      border-radius: 36px;
+      padding: 24px 22px 32px 22px;
+      box-shadow: 0 25px 45px -12px rgba(0,30,60,0.25);
+      transition: 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .exam-card:hover {
+      transform: translateY(-6px);
+      background: rgba(255,255,255,0.85);
+      border-color: #b0c9e0;
+    }
+
+    .level-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px dashed #a3c0d9;
+    }
+
+    .level-badge i {
+      font-size: 2rem;
+      color: #2b5797;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      background: #e2ecf7;
+      padding: 12px 18px;
+      border-radius: 100px;
+      font-weight: 500;
+      margin-bottom: 25px;
+      color: #113255;
+      font-size: 1.05rem;
+    }
+
+    .info-row i {
+      margin-right: 6px;
+      color: #0047ab;
+    }
+
+    .source-badge {
+      background: #dceafa;
+      padding: 4px 14px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      color: #1f4970;
+      width: fit-content;
+      margin-bottom: 15px;
+    }
+
+    .preview-note {
+      background: #f0f6ff;
+      padding: 12px;
+      border-radius: 24px;
+      text-align: center;
+      margin: 20px 0;
+      color: #1e4e7a;
+      font-style: italic;
+      font-size: 0.95rem;
+      border: 1px dashed #9bb6d0;
+    }
+
+    .btn-start {
+      background: #154979;
+      border: none;
+      color: white;
+      font-weight: 700;
+      font-size: 1.2rem;
+      padding: 16px 0;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: 0.15s;
+      margin-top: 15px;
+      box-shadow: 0 10px 20px -5px #123a60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-start:hover {
+      background: #0f2f50;
+      transform: scale(1.02);
+    }
+
+    .btn-start:active {
+      transform: scale(0.98);
+    }
+
+    /* Modal overlay for exam */
+    .exam-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 48px;
+      width: 100%;
+      max-width: 900px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 30px 35px;
+      box-shadow: 0 40px 70px rgba(0, 20, 50, 0.5);
+      position: relative;
+      animation: modalSlide 0.3s ease;
+    }
+
+    @keyframes modalSlide {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #e0ecf9;
+      padding-bottom: 20px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #0f3f6b;
+    }
+
+    .timer-box {
+      background: #1d3f6e;
+      color: white;
+      font-family: 'Inter', monospace;
+      font-size: 2rem;
+      font-weight: 700;
+      padding: 10px 25px;
+      border-radius: 70px;
+      letter-spacing: 3px;
+      box-shadow: 0 5px 0 #0b2640;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timer-box i {
+      font-size: 1.8rem;
+      opacity: 0.9;
+    }
+
+    .question-list {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      margin: 20px 0 30px;
+    }
+
+    .question-item {
+      background: #f6faff;
+      border-radius: 30px;
+      padding: 20px 25px;
+      border-left: 8px solid #2464b4;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .question-text {
+      font-weight: 600;
+      font-size: 1.1rem;
+      margin-bottom: 15px;
+      color: #042545;
+      display: flex;
+      gap: 10px;
+    }
+
+    .q-num-badge {
+      background: #2464b4;
+      color: white;
+      border-radius: 60px;
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      margin-right: 12px;
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-left: 25px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: white;
+      padding: 10px 24px;
+      border-radius: 60px;
+      border: 1.5px solid #c5d9f0;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.1s;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    }
+
+    .option-label:hover {
+      background: #e9f0fd;
+      border-color: #417fc9;
+    }
+
+    .option-label.selected {
+      background: #1f64b4;
+      border-color: #1f64b4;
+      color: white;
+    }
+
+    .option-label input[type="radio"] {
+      display: none;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 25px;
+      padding-top: 20px;
+      border-top: 2px dashed #c7d9ec;
+    }
+
+    .btn-submit {
+      background: #1b8940;
+      border: none;
+      color: white;
+      font-weight: 700;
+      font-size: 1.3rem;
+      padding: 15px 40px;
+      border-radius: 60px;
+      cursor: pointer;
+      transition: 0.15s;
+      box-shadow: 0 8px 0 #0f4b24;
+    }
+
+    .btn-submit:hover {
+      background: #239e4a;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 0 #0f4b24;
+    }
+
+    .btn-submit:active {
+      transform: translateY(5px);
+      box-shadow: 0 3px 0 #0f4b24;
+    }
+
+    .btn-close {
+      background: #8b9bb5;
+      border: none;
+      color: white;
+      font-weight: 600;
+      padding: 12px 30px;
+      border-radius: 40px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .btn-close:hover {
+      background: #9dafcc;
+    }
+
+    .result-message {
+      background: #eef7f0;
+      padding: 15px 25px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1.2rem;
+      color: #19693a;
+    }
+
+    .footer-note {
+      max-width: 1300px;
+      margin: 3rem auto 1rem;
+      color: #4c5f7a;
+      font-size: 0.95rem;
+      text-align: center;
+      border-top: 1px solid #cdddee;
+      padding-top: 25px;
+    }
+  </style>
+</head>
+<body>
+<div class="header">
+  <i class="fas fa-square-root-alt"></i>
+  <h1>Luyện Đề Online</h1>
+</div>
+
+<!-- Menu 3 đề -->
+<div class="exam-grid" id="menuGrid">
+  <!-- Đề cơ bản (sẽ được tạo bằng JS) -->
+  <!-- Đề trung bình -->
+  <!-- Đề nâng cao -->
+</div>
+
+<!-- Modal thi -->
+<div class="exam-modal" id="examModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="modalTitle">Đề thi</h2>
+      <div class="timer-box" id="timerDisplay">
+        <i class="far fa-clock"></i> <span id="time">00:00</span>
+      </div>
+    </div>
+    <div id="questionsContainer" class="question-list"></div>
+    <div class="modal-footer">
+      <div id="scoreDisplay" class="result-message" style="display: none;"></div>
+      <button class="btn-close" id="closeModalBtn"><i class="fas fa-times"></i> Đóng</button>
+      <button class="btn-submit" id="submitExam"><i class="fas fa-check-circle"></i> Nộp bài</button>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">
+  <i class="fas fa-calculator"></i> Bộ đề minh họa HSA 2025-2026 • <strong>Môn Toán</strong> • Nhấn "Làm ngay" để bắt đầu làm bài.
+</div>
+
+<script>
+  // ---------- DỮ LIỆU 10 CÂU ĐẦU CỦA 3 ĐỀ (theo file N1, N2, N3) ----------
+  const deThi = {
+    coBan: {
+      ten: "Đề cơ bản (N1)",
+      thoiGian: 50 * 60, // 50 phút = 3000 giây
+      nguon: "N1 - Đề 11",
+      cauHoi: [
+        { cau: "Phương trình nào vô nghiệm?", cacDapAn: ["4sinx+3=0", "4sinx-3=0", "4sinx-5=0", "4sinx-1=0"] },
+        { cau: "Giá trị L = lim<sub>x→1</sub> ln|1-x|?", cacDapAn: ["1", "-∞", "+∞", "0"] },
+        { cau: "3 con xúc xắc, xác suất cả 3 cùng số?", cacDapAn: ["1/36", "1/72", "1/216", "1/18"] },
+        { cau: "Trọng tâm tam giác ABC: A(-1;2;0), B(3;1;1), C(1;6;5)?", cacDapAn: ["(1;3;-2)", "(1;3;2)", "(1;-3;2)", "(1;-3;-2)"] },
+        { cau: "Thời gian xem tivi trung bình (bảng [0;4)...)?", cacDapAn: ["9,5h", "11,5h", "7,5h", "15h"] },
+        { cau: "Họ nguyên hàm f(x)=sin22x?", cacDapAn: ["cos22x+C", "-½cos22x+C", "-cos22x+C", "½cos22x+C"] },
+        { cau: "P(A)=½, P(B)=⅓, A,B độc lập. P(A|B)=?", cacDapAn: ["3/50", "1/2", "1/3", "2/3"] },
+        { cau: "Số tự nhiên có 2 chữ số phân biệt?", cacDapAn: ["90", "81", "80", "89"] },
+        { cau: "f(x)=e^{x²}x³. Số điểm cực trị F(x)?", cacDapAn: ["3", "0", "1", "2"] },
+        { cau: "d: x/1 = y/2 = z/3, M(1;2;3). Khoảng cách M đến d?", cacDapAn: ["√70/7", "2√2", "0", "3√70/14"] }
+      ]
+    },
+    trungBinh: {
+      ten: "Đề trung bình (N2)",
+      thoiGian: 50 * 60,
+      nguon: "N2 - Đề 12",
+      cauHoi: [
+        { cau: "Hình chóp S.ABCD đáy vuông cạnh a, SB=2a, SB⊥ đáy. Thể tích?", cacDapAn: ["2a³/3", "a³/4", "4a³/3", "a³/3"] },
+        { cau: "Tiệm cận xiên y = (x²+2x-3)/(x+1)?", cacDapAn: ["y=x+3", "y=x+1", "y=x-1", "y=-x+1"] },
+        { cau: "A(3;2;1), B(3;4;5). Mặt phẳng trung trực AB?", cacDapAn: ["2y+4z-9=0", "x+y+z-9=0", "2y+z-9=0", "x+y+z-6=0"] },
+        { cau: "8 bi đen, 4 trắng, chọn 2 bi không hoàn lại, xác suất cả 2 đen?", cacDapAn: ["7/33", "2/3", "7/11", "14/33"] },
+        { cau: "Tập xác định f(x)=√(7-3x) + ln x?", cacDapAn: ["x>0", "x≥7/3", "0<x≤7/3", "0≤x≤7/3"] },
+        { cau: "S.ABC, ΔABC vuông cân B, SA⊥ đáy, M trung điểm AC. Khẳng định sai?", cacDapAn: ["(SAB)⊥(SAC)", "(SBM)⊥(SAC)", "BM⊥AC", "(SAB)⊥(SBC)"] },
+        { cau: "Cho đồ thị y=f(x), số nghiệm dương 4f(x)-3=0?", cacDapAn: ["4", "1", "2", "3"] },
+        { cau: "a⃗=(1;-3;1), b⃗=(2;4;-2). a⃗·b⃗ =?", cacDapAn: ["-12", "12", "8", "-8"] },
+        { cau: "Phương sai mẫu (bảng nhóm [5;10)...)?", cacDapAn: ["12,21", "37,91", "38,04", "37,97"] },
+        { cau: "Tổng x thỏa 2^{(x-1)(x²+5x-50)}=1?", cacDapAn: ["-5", "14", "-4", "16"] }
+      ]
+    },
+    nangCao: {
+      ten: "Đề nâng cao (N3)",
+      thoiGian: 60 * 60,
+      nguon: "N3 - Đề 13",
+      cauHoi: [
+        { cau: "A(2;0;-2), A trung điểm OB, B(a;b;c). a+b+c?", cacDapAn: ["4", "-4", "0", "2"] },
+        { cau: "Khẳng định đúng với mọi a?", cacDapAn: ["sin2a=2sina", "sin2a=sina cosa", "cos2a=2cos²a-1", "cos2a=sin²a-cos²a"] },
+        { cau: "GTLN f(x)= (x+1)/(x-3) trên [1;2]?", cacDapAn: ["-3", "0", "-1", "-1/3"] },
+        { cau: "S.ABC, SA⊥(ABC), D đối xứng B qua M trung điểm AC. CD⊥?", cacDapAn: ["(SBC)", "(SAB)", "(SBM)", "(SAC)"] },
+        { cau: "Elip x²/47 + y²/11 =1, tiêu cự?", cacDapAn: ["12", "6", "36", "10"] },
+        { cau: "CSN công bội 2, u₃=2. Số hạng đầu?", cacDapAn: ["1/4", "1/2", "1", "4"] },
+        { cau: "Rút 2 thẻ 1→9, nhân hai số. XS tích chẵn?", cacDapAn: ["5/18", "1/6", "1/2", "13/18"] },
+        { cau: "Tiếp tuyến y=lnx tại x=1?", cacDapAn: ["y=x-e", "y=e(x-1)", "y=x-1", "y=0"] },
+        { cau: "x1,x2,x3 là hoành độ giao điểm f(x)=x³+3x²-3x-2 và y=x+10. f(x1)+f(x2)+f(x3)=?", cacDapAn: ["27", "19", "8", "35"] },
+        { cau: "A(3;-1;m), B(m;4;m). Điều kiện để góc AOB nhọn?", cacDapAn: ["-1<m<4", "m>1 hoặc m<-4", "m≥1 hoặc m≤-4", "m>-1 hoặc m<-4"] }
+      ]
+    }
+  };
+
+  // Render menu cards
+  function renderMenu() {
+    const grid = document.getElementById('menuGrid');
+    const levels = [
+      { key: 'coBan', ten: 'Cơ bản', icon: 'fa-seedling', time: 50, cau: 10 },
+      { key: 'trungBinh', ten: 'Trung bình', icon: 'fa-tree', time: 50, cau: 10 },
+      { key: 'nangCao', ten: 'Nâng cao', icon: 'fa-crown', time: 60, cau: 10 }
+    ];
+    grid.innerHTML = levels.map(lvl => {
+      const de = deThi[lvl.key];
+      return `
+        <div class="exam-card">
+          <div class="level-badge"><i class="fas ${lvl.icon}"></i> ${lvl.ten}</div>
+          <div class="info-row"><span><i class="far fa-clock"></i> ${lvl.time} phút</span><span><i class="fas fa-list-ol"></i> ${lvl.cau} câu</span></div>
+          <div class="source-badge"><i class="fas fa-file-pdf"></i> ${de.nguon}</div>
+          <div class="preview-note"><i class="fas fa-eye"></i> 10 câu trắc nghiệm</div>
+          <button class="btn-start" onclick="startExam('${lvl.key}')"><i class="fas fa-pen"></i> Làm ngay</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  let currentExam = null;
+  let timerInterval = null;
+  let selectedAnswers = {}; // lưu theo index câu: 0 -> A/B/C/D
+
+  // Hàm bắt đầu đề
+  window.startExam = function(examKey) {
+    // clear timer cũ nếu có
+    if (timerInterval) clearInterval(timerInterval);
+    currentExam = deThi[examKey];
+    // reset đáp án
+    selectedAnswers = {};
+    
+    // Đổ câu hỏi vào modal
+    const container = document.getElementById('questionsContainer');
+    let htmlStr = '';
+    currentExam.cauHoi.forEach((q, idx) => {
+      const cauSo = idx + 1;
+      const optionsHtml = q.cacDapAn.map((opt, optIdx) => {
+        const letter = String.fromCharCode(65 + optIdx); // A,B,C,D
+        return `
+          <label class="option-label" data-q="${idx}" data-opt="${optIdx}">
+            <input type="radio" name="q${idx}" value="${optIdx}"> ${letter}. ${opt}
+          </label>
+        `;
+      }).join('');
+      
+      htmlStr += `
+        <div class="question-item">
+          <div class="question-text"><span class="q-num-badge">${cauSo}</span> ${q.cau}</div>
+          <div class="options-row" id="q-${idx}">
+            ${optionsHtml}
+          </div>
+        </div>
+      `;
+    });
+    container.innerHTML = htmlStr;
+
+    // Gán sự kiện click cho từng option để highlight
+    document.querySelectorAll('.option-label').forEach(label => {
+      label.addEventListener('click', function(e) {
+        const qIdx = this.dataset.q;
+        const optIdx = this.dataset.opt;
+        // bỏ selected cùng câu
+        document.querySelectorAll(`.option-label[data-q="${qIdx}"]`).forEach(l => l.classList.remove('selected'));
+        this.classList.add('selected');
+        // lưu kết quả
+        selectedAnswers[qIdx] = parseInt(optIdx);
+      });
+    });
+
+    // Cập nhật modal title
+    document.getElementById('modalTitle').innerHTML = `${currentExam.ten} <span style="font-size:1rem; background:#eef3fc; padding:5px 15px; border-radius:30px; margin-left:15px;">${currentExam.nguon}</span>`;
+    
+    // Set đồng hồ
+    let remaining = currentExam.thoiGian;
+    updateTimerDisplay(remaining);
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      remaining -= 1;
+      updateTimerDisplay(remaining);
+      if (remaining <= 0) {
+        clearInterval(timerInterval);
+        alert('Hết giờ làm bài!');
+        document.getElementById('submitExam').click(); // tự động nộp
+      }
+    }, 1000);
+
+    // Ẩn điểm cũ
+    document.getElementById('scoreDisplay').style.display = 'none';
+    // Hiện modal
+    document.getElementById('examModal').style.display = 'flex';
+  };
+
+  function updateTimerDisplay(seconds) {
+    if (seconds < 0) seconds = 0;
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    document.getElementById('time').innerText = `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+  }
+
+  // Nộp bài
+  document.getElementById('submitExam').addEventListener('click', function() {
+    if (!currentExam) return;
+    clearInterval(timerInterval);
+    
+    // Tính số câu đã trả lời (demo không có đáp án đúng, chỉ thông báo)
+    const totalAnswered = Object.keys(selectedAnswers).length;
+    // Giả sử đúng 5 câu (demo)
+    const diem = (totalAnswered * 0.5).toFixed(1); // mỗi câu 0.5đ
+    
+    const scoreEl = document.getElementById('scoreDisplay');
+    scoreEl.style.display = 'block';
+    scoreEl.innerHTML = `📊 Bạn đã chọn ${totalAnswered}/10 câu. (Điểm ước lượng: ${diem} điểm)`;
+  });
+
+  // Đóng modal
+  document.getElementById('closeModalBtn').addEventListener('click', function() {
+    document.getElementById('examModal').style.display = 'none';
+    if (timerInterval) clearInterval(timerInterval);
+  });
+
+  // Click ngoài modal đóng (tùy)
+  window.addEventListener('click', (e) => {
+    const modal = document.getElementById('examModal');
+    if (e.target === modal) {
+      modal.style.display = 'none';
+      if (timerInterval) clearInterval(timerInterval);
+    }
+  });
+
+  // Khởi tạo menu
+  renderMenu();
+</script>
+</body>
+</html>
+
